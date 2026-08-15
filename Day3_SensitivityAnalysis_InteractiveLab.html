@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sensitivity Analysis Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#f3f5f9;
+    --surface:#ffffff;
+    --surface-2:#eaeef5;
+    --surface-3:#dde3ee;
+    --border:#d7dee8;
+    --border-strong:#b9c3d4;
+    --ink-900:#121826;
+    --ink-700:#37414f;
+    --ink-500:#5d6b7d;
+    --ink-300:#93a1b3;
+    --accent:#3450e0;
+    --accent-ink:#22399e;
+    --accent-soft:#e5eaff;
+    --accent-2:#b3690c;
+    --accent-2-soft:#fbecd9;
+    --accent-3:#7145c9;
+    --accent-3-soft:#efe7fb;
+    --good:#177a44;
+    --good-soft:#e0f3e6;
+    --critical:#b3261e;
+    --critical-soft:#fbe4e2;
+    --bonus:#2a63c9;
+    --bonus-soft:#e5edfb;
+    --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    --radius-sm:6px;
+    --radius-md:10px;
+    --radius-lg:16px;
+    --shadow-sm: 0 1px 2px rgba(18,24,38,0.06), 0 1px 1px rgba(18,24,38,0.04);
+    --shadow-md: 0 6px 20px rgba(18,24,38,0.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d1119; --surface:#151b26; --surface-2:#1b2230; --surface-3:#242c3d;
+      --border:#2b3446; --border-strong:#3a4459;
+      --ink-900:#eef2f9; --ink-700:#c6d0de; --ink-500:#8d99ad; --ink-300:#586378;
+      --accent:#7d93ff; --accent-ink:#c3ceff; --accent-soft:#212c52;
+      --accent-2:#e0a856; --accent-2-soft:#3a2c14;
+      --accent-3:#b295ea; --accent-3-soft:#2c2340;
+      --good:#3fc07f; --good-soft:#123322;
+      --critical:#f0736a; --critical-soft:#3a1917;
+      --bonus:#6fa0f5; --bonus-soft:#182a4a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+      --shadow-md: 0 10px 26px rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d1119; --surface:#151b26; --surface-2:#1b2230; --surface-3:#242c3d;
+    --border:#2b3446; --border-strong:#3a4459;
+    --ink-900:#eef2f9; --ink-700:#c6d0de; --ink-500:#8d99ad; --ink-300:#586378;
+    --accent:#7d93ff; --accent-ink:#c3ceff; --accent-soft:#212c52;
+    --accent-2:#e0a856; --accent-2-soft:#3a2c14;
+    --accent-3:#b295ea; --accent-3-soft:#2c2340;
+    --good:#3fc07f; --good-soft:#123322;
+    --critical:#f0736a; --critical-soft:#3a1917;
+    --bonus:#6fa0f5; --bonus-soft:#182a4a;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+    --shadow-md: 0 10px 26px rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink-900); font-family:var(--font-ui); font-size:15px; line-height:1.5; }
+  body{
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .app{ position:relative; max-width:1480px; margin:0 auto; padding:20px 22px 60px; min-width:0; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric: tabular-nums; }
+  h1,h2,h3{ font-family:var(--font-display); font-weight:700; text-wrap:balance; margin:0; color:var(--ink-900); }
+  ::selection{ background:var(--accent-soft); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+
+  .topbar{
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:16px 20px; box-shadow:var(--shadow-sm); margin-bottom:18px; min-width:0;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; margin-right:auto; min-width:0; }
+  .brand-mark{
+    width:42px; height:42px; border-radius:10px; flex:none;
+    background:linear-gradient(155deg, var(--accent-soft), var(--surface-2));
+    border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+  }
+  .brand-text h1{ font-size:21px; letter-spacing:.2px; }
+  .brand-text p{ margin:2px 0 0; font-size:12.5px; color:var(--ink-500); }
+  .topbar-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+  .btn{
+    font-family:var(--font-ui); font-weight:600; font-size:13px; border-radius:var(--radius-sm);
+    padding:9px 14px; cursor:pointer; border:1px solid var(--border-strong); background:var(--surface);
+    color:var(--ink-700); transition:background .12s,border-color .12s,color .12s;
+  }
+  .btn:hover{ background:var(--surface-2); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
+  .btn.ghost{ background:transparent; }
+  .btn.tiny{ font-size:12px; padding:5px 10px; border-radius:6px; }
+  .btn[disabled]{ opacity:.4; cursor:not-allowed; }
+
+  .select-pill{
+    font-family:var(--font-ui); font-weight:600; font-size:13px; border-radius:999px;
+    padding:9px 30px 9px 14px; border:1px solid var(--border-strong); background:var(--surface) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0 L5 6 L10 0" fill="none" stroke="%235d6b7d" stroke-width="1.4"/></svg>') no-repeat right 12px center;
+    color:var(--ink-700); appearance:none; cursor:pointer;
+  }
+
+  .menu{ position:relative; }
+  .menu-list{
+    position:absolute; right:0; top:calc(100% + 6px); background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-md); box-shadow:var(--shadow-md); padding:6px; min-width:230px; z-index:40;
+    display:none; flex-direction:column; gap:2px;
+  }
+  .menu-list.open{ display:flex; }
+  .menu-list button{ text-align:left; background:none; border:none; padding:9px 10px; border-radius:7px; cursor:pointer; font-family:var(--font-ui); font-size:13px; color:var(--ink-700); }
+  .menu-list button:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+  .menu-list .menu-note{ font-size:11px; color:var(--ink-300); padding:6px 10px 2px; }
+  .menu-divider{ height:1px; background:var(--border); margin:4px 2px; }
+
+  .layout{ display:grid; grid-template-columns:minmax(360px,440px) 1fr; gap:18px; align-items:start; }
+  @media (max-width:980px){ .layout{ grid-template-columns:1fr; } }
+
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px 18px 22px; box-shadow:var(--shadow-sm); min-width:0; }
+  .panel-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .panel-head h2{ font-size:19px; }
+  .problem-name-input{
+    font-family:var(--font-display); font-size:15px; font-weight:600; color:var(--ink-700);
+    border:1px solid transparent; background:transparent; padding:4px 6px; border-radius:6px; text-align:right; max-width:230px;
+  }
+  .problem-name-input:hover, .problem-name-input:focus{ border-color:var(--border); background:var(--surface-2); }
+
+  .story-box{
+    font-size:12.5px; color:var(--ink-500); background:var(--surface-2); border:1px solid var(--border);
+    border-radius:9px; padding:10px 12px; margin-bottom:16px; line-height:1.55;
+  }
+  .story-box textarea{
+    width:100%; min-height:52px; resize:vertical; border:1px solid transparent; background:transparent;
+    color:var(--ink-500); font-family:var(--font-ui); font-size:12.5px; line-height:1.55; padding:0;
+  }
+  .story-box textarea:hover, .story-box textarea:focus{ border-color:var(--border); background:var(--surface); border-radius:6px; padding:6px; }
+
+  .subpanel{ margin-top:20px; padding-top:18px; border-top:1px dashed var(--border); }
+  .subpanel:first-of-type{ margin-top:6px; padding-top:0; border-top:none; }
+  .subpanel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; }
+  .subpanel-head h3{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-500); font-family:var(--font-ui); font-weight:700; }
+  .hint{ text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink-300); font-size:11.5px; }
+
+  .sense-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .sense-switch{ display:flex; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px; gap:2px; }
+  .sense-btn{ border:none; background:transparent; color:var(--ink-500); font-family:var(--font-ui); font-weight:600; font-size:12.5px; padding:6px 14px; border-radius:999px; cursor:pointer; }
+  .sense-btn.active{ background:var(--accent); color:#fff; }
+  .obj-row{ display:flex; flex-wrap:wrap; gap:8px; }
+
+  .var-row{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .var-tag{ width:26px; height:26px; border-radius:7px; background:var(--surface-2); color:var(--ink-500); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:12px; flex:none; }
+  .var-name-input{ flex:1 1 auto; min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--ink-900); font-family:var(--font-ui); font-size:13.5px; }
+  .var-obj-input{ width:88px; flex:none; padding:7px 8px; border:1px solid var(--border); border-radius:7px; background:var(--accent-soft); color:var(--accent-ink); font-family:var(--font-mono); font-size:12.5px; font-weight:600; }
+  .var-bound-input{ width:70px; padding:7px 8px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--ink-900); font-family:var(--font-mono); font-size:12.5px; }
+  .var-bound-rel{ width:48px; padding:6px 4px; border:1px solid var(--border); border-radius:7px; background:var(--surface-2); color:var(--ink-700); font-family:var(--font-mono); font-size:12.5px; text-align:center; }
+  .var-bound-wrap{ display:flex; align-items:center; gap:5px; font-size:11px; color:var(--ink-300); white-space:nowrap; flex:none; }
+  .icon-btn{ width:26px; height:26px; border-radius:7px; border:1px solid var(--border); background:var(--surface); color:var(--ink-500); cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; font-size:14px; }
+  .icon-btn:hover{ background:var(--critical-soft); color:var(--critical); border-color:var(--critical); }
+  .icon-btn[disabled]{ opacity:.3; cursor:not-allowed; }
+  .icon-btn[disabled]:hover{ background:var(--surface); color:var(--ink-500); border-color:var(--border); }
+
+  .constraint-row{ border:1px solid var(--border); border-radius:9px; padding:9px 10px; margin-bottom:8px; }
+  .constraint-row-top{ display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+  .constraint-name-input{ flex:1 1 auto; min-width:0; font-weight:700; font-size:12.5px; border:1px solid transparent; background:transparent; padding:3px 5px; border-radius:5px; font-family:var(--font-ui); }
+  .constraint-name-input:hover, .constraint-name-input:focus{ border-color:var(--border); background:var(--surface-2); }
+  .constraint-fields{ display:flex; flex-wrap:wrap; gap:7px; align-items:end; }
+  .coeff-field{ display:flex; flex-direction:column; gap:3px; min-width:64px; }
+  .coeff-field label{ font-size:10.5px; color:var(--ink-300); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .coeff-field input, .coeff-field select{ width:100%; padding:6px 7px; border:1px solid var(--border); border-radius:6px; background:var(--surface-2); color:var(--ink-900); font-family:var(--font-mono); font-size:12.5px; }
+  .empty-note{ font-size:12.5px; color:var(--ink-300); padding:8px 2px 2px; font-style:italic; }
+
+  .status-badge{ font-family:var(--font-mono); font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:.05em; }
+  .status-badge.optimal{ background:var(--good-soft); color:var(--good); }
+  .status-badge.infeasible, .status-badge.unbounded, .status-badge.iteration-limit{ background:var(--critical-soft); color:var(--critical); }
+
+  .obj-ticker{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-700); background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:10px 12px; margin-bottom:16px; overflow-x:auto; white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .obj-ticker b{ color:var(--accent-ink); }
+
+  .kpi-strip{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:20px; }
+  .kpi-tile{ background:var(--surface-2); border:1px solid var(--border); border-radius:11px; padding:12px 14px; }
+  .kpi-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-500); font-weight:700; margin-bottom:5px; }
+  .kpi-value{ font-family:var(--font-mono); font-size:22px; color:var(--ink-900); font-variant-numeric: tabular-nums; }
+  .kpi-value.small{ font-size:14px; }
+
+  .util-bar{ margin-bottom:16px; }
+  .util-top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px; gap:8px; flex-wrap:wrap; }
+  .util-name{ font-size:13px; font-weight:700; color:var(--ink-900); }
+  .util-chip{ font-family:var(--font-mono); font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; }
+  .util-chip.binding{ background:var(--accent-soft); color:var(--accent-ink); }
+  .util-chip.slack{ background:var(--surface-3); color:var(--ink-500); }
+  .util-chip.equality{ background:var(--accent-3-soft); color:var(--accent-3); }
+  .util-track{ position:relative; height:22px; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .util-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:5px 0 0 5px; }
+  .util-fill.binding{ background:var(--accent); }
+  .util-fill.slack{ background:var(--ink-300); }
+  .util-fill.equality{ background:var(--accent-3); }
+  .util-bottom{ display:flex; justify-content:space-between; margin-top:5px; font-family:var(--font-mono); font-size:11px; color:var(--ink-500); flex-wrap:wrap; gap:6px; }
+
+  /* ranged slider: a decorative safe-zone track underneath a transparent native range input */
+  .ranged{ position:relative; height:30px; margin:4px 0 2px; }
+  .ranged-track{ position:absolute; left:0; right:0; top:12px; height:6px; background:var(--surface-3); border-radius:4px; }
+  .ranged-safe{ position:absolute; top:12px; height:6px; background:var(--good-soft); border-radius:4px; border:1px solid var(--good); opacity:.55; }
+  .ranged input[type=range]{
+    position:absolute; left:0; right:0; top:0; width:100%; margin:0; height:30px;
+    -webkit-appearance:none; appearance:none; background:transparent; z-index:2;
+  }
+  .ranged input[type=range]::-webkit-slider-runnable-track{ background:transparent; height:30px; }
+  .ranged input[type=range]::-moz-range-track{ background:transparent; height:30px; }
+  .ranged input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent);
+    border:2px solid var(--surface); box-shadow:0 0 0 1px var(--accent); margin-top:8px; cursor:grab;
+  }
+  .ranged input[type=range]::-moz-range-thumb{ width:12px; height:12px; border-radius:50%; background:var(--accent); border:2px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:grab; }
+  .ranged-caption{ font-size:10.5px; color:var(--ink-300); font-family:var(--font-mono); margin-top:1px; }
+  .ranged-caption b{ color:var(--ink-500); }
+  .ranged-caption.out b{ color:var(--critical); }
+
+  table.sens-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.sens-table th{ text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-500); padding:6px 8px; border-bottom:1px solid var(--border-strong); font-weight:700; white-space:nowrap; }
+  table.sens-table td{ padding:8px 8px; border-bottom:1px solid var(--border); font-family:var(--font-mono); font-variant-numeric: tabular-nums; vertical-align:middle; }
+  table.sens-table td.name-cell{ font-family:var(--font-ui); font-weight:600; white-space:nowrap; }
+  table.sens-table td.slider-cell{ min-width:160px; }
+  .sens-table-wrap{ overflow-x:auto; }
+  .basis-chip{ font-family:var(--font-mono) !important; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; display:inline-block; white-space:nowrap; }
+  .basis-chip.basic{ background:var(--good-soft); color:var(--good); }
+  .basis-chip.nonbasic{ background:var(--surface-3); color:var(--ink-500); }
+
+  .empty-solution{ padding:30px 10px; text-align:center; color:var(--ink-300); font-size:13px; }
+  input[type=number], select{ font-family:var(--font-mono); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+  .app-footer{ text-align:center; color:var(--ink-300); font-size:11px; margin-top:24px; line-height:1.6; padding:0 10px; }
+  .app-footer .cite{ color:var(--ink-500); }
+
+  /* ---- info button + tooltip (shared pattern across the OTDM app suite) ---- */
+  .info-btn{
+    display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px;
+    border-radius:50%; background:var(--accent); color:#fff; font-size:9.5px; font-weight:700;
+    font-family:var(--font-ui); font-style:italic; border:none; cursor:pointer; flex:none; margin-left:5px; line-height:1; padding:0;
+    vertical-align:middle;
+  }
+  .info-btn:hover{ background:var(--accent-ink); }
+  .info-tip{
+    position:fixed; max-width:270px; background:var(--ink-900); color:var(--surface);
+    font-size:12px; line-height:1.5; padding:9px 11px; border-radius:8px; box-shadow:var(--shadow-md);
+    z-index:200; display:none; font-family:var(--font-ui); font-weight:400;
+  }
+  table.sens-table th .info-btn{ margin-left:3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M3 21V3" stroke="var(--ink-500)" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M3 21H21" stroke="var(--ink-500)" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M4 17 L12 9 L20 13" stroke="var(--ink-300)" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>
+          <path d="M8 13 L16 13" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" opacity="0.28"/>
+          <path d="M4 17 L12 9 L20 13" stroke="var(--accent)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <circle cx="12" cy="9" r="2.2" fill="var(--accent)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Sensitivity Analysis Lab</h1>
+        <p>Electro-Poly &amp; Weedwacker make-or-buy cases &middot; OTDM Day 3 &middot; shadow prices &amp; ranging</p>
+      </div>
+    </div>
+
+    <select id="exampleSelect" class="select-pill" title="Load a built-in example">
+      <option value="electropoly">Electro-Poly Corporation</option>
+      <option value="weedwacker">Weedwacker Company</option>
+    </select>
+
+    <div class="topbar-actions">
+      <button id="btnReset" class="btn ghost" title="Reload the selected example with its original numbers">Reset</button>
+      <button id="btnNew" class="btn ghost" title="Start from a blank, minimal problem">New blank problem</button>
+      <input type="file" id="fileImport" accept="application/json" style="display:none">
+      <div class="menu" id="downloadMenu">
+        <button id="btnDownload" class="btn primary">Export ▾</button>
+        <div class="menu-list" id="downloadList">
+          <button data-act="csv">Sensitivity report as CSV</button>
+          <button data-act="json">Problem + solution as JSON</button>
+          <button data-act="report">Summary report (.txt)</button>
+          <div class="menu-divider"></div>
+          <button data-act="import">Import problem from JSON&hellip;</button>
+          <div class="menu-note">Downloads require opening this file directly in a browser tab.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel editor-panel">
+      <div class="panel-head">
+        <h2>Build the problem</h2>
+        <input id="problemName" class="problem-name-input" data-path="problemName" spellcheck="false">
+      </div>
+
+      <div class="story-box">
+        <textarea id="storyText" data-path="story" placeholder="Describe the scenario here (context, what's being decided, what the numbers mean)&hellip;" spellcheck="false"></textarea>
+      </div>
+
+      <div class="subpanel">
+        <div class="subpanel-head"><h3>Objective
+          <button class="info-btn" data-tip="What the solver is trying to make as large (Maximize) or as small (Minimize) as possible, e.g. total cost or total profit.">i</button>
+        </h3></div>
+        <div class="sense-row">
+          <div class="sense-switch">
+            <button class="sense-btn" data-sense="min">Minimize</button>
+            <button class="sense-btn" data-sense="max">Maximize</button>
+          </div>
+        </div>
+        <div id="objRow" class="obj-row"></div>
+      </div>
+
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <h3>Decision variables
+            <button class="info-btn" data-tip="The quantities the solver is free to choose — e.g. how many units to make. Every variable is always ≥ 0; optionally add one more bound — ≤ a cap, ≥ a minimum, or = a fixed value.">i</button>
+          </h3>
+          <button id="addVar" class="btn tiny">+ Variable</button>
+        </div>
+        <div id="varsList" class="vars-list"></div>
+      </div>
+
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <h3>Constraints
+            <button class="info-btn" data-tip="Resource or demand limits the solution must satisfy exactly — ≤ (at most), = (exactly), or ≥ (at least) a right-hand-side value.">i</button>
+          </h3>
+          <button id="addConstraint" class="btn tiny">+ Constraint</button>
+        </div>
+        <div id="constraintsList" class="constraints-list"></div>
+      </div>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="panel-head">
+        <h2>Solution &amp; sensitivity</h2>
+        <span id="statusBadge" class="status-badge optimal">Optimal</span>
+      </div>
+
+      <div id="objTicker" class="obj-ticker"></div>
+      <div id="kpiStrip" class="kpi-strip"></div>
+
+      <div class="subpanel" style="margin-top:0;padding-top:0;border-top:none;">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">Resource utilization
+          <button class="info-btn" data-tip="How much of each constraint's right-hand side is actually being used by the current solution. 'Binding' means it's used up exactly (that resource is limiting you); 'slack' means there's room to spare.">i</button>
+        </h3>
+        <div id="utilChart"></div>
+      </div>
+
+      <div class="subpanel">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">Variable cells <span class="hint">drag a coefficient to explore</span>
+          <button class="info-btn" data-tip="The full sensitivity report for each decision variable — its solved value, whether it's in the optimal basis, and how far its objective coefficient can move before the solution itself would change.">i</button>
+        </h3>
+        <div id="varTable" class="sens-table-wrap"></div>
+      </div>
+
+      <div class="subpanel">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">Constraints <span class="hint">drag a right-hand side to explore</span>
+          <button class="info-btn" data-tip="The full sensitivity report for each constraint — shadow price (value of one more/less unit of that resource) and how far the right-hand side can move before that shadow price stops applying.">i</button>
+        </h3>
+        <div id="constraintTable" class="sens-table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span class="cite">Case sources:</span> Electro-Poly Corporation and Weedwacker Company &mdash; not confirmed against a specific textbook in the available course library; likely adapted make-or-buy teaching examples.
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. LP SOLVER WITH FULL SENSITIVITY ANALYSIS
+   (two-phase simplex, Bland's rule; validated against Excel
+   Solver's Sensitivity Report for both built-in examples)
+   ============================================================ */
+function solveLPSensitivity(numVars, inputRows, objective, minimize){
+  const sign = minimize ? 1 : -1;
+  const internalObj = objective.map(c => sign*c);
+
+  const rows = inputRows.map(r=>{
+    let coeffs = r.coeffs.slice(); let relation = r.relation; let rhs = r.rhs;
+    if (rhs < 0){
+      coeffs = coeffs.map(c=>-c); rhs = -rhs;
+      if (relation === '<=') relation = '>=';
+      else if (relation === '>=') relation = '<=';
+    }
+    return {coeffs, relation, rhs};
+  });
+  const m = rows.length;
+  // m===0 (no constraints at all) is handled by the ordinary machinery below: basis/rows are
+  // simply empty, so the simplex loop reduces to "is any internal cost negative?" -> unbounded,
+  // else x=0 is optimal. (Do not special-case this to 'infeasible' - x=0 is always feasible here.)
+
+  const colInfo = [];
+  rows.forEach((r,i)=>{
+    if (r.relation === '<='){ colInfo.push({type:'slack', row:i}); }
+    else if (r.relation === '>='){ colInfo.push({type:'surplus', row:i}); colInfo.push({type:'artificial', row:i}); }
+    else { colInfo.push({type:'artificial', row:i}); }
+  });
+  const totalCols = numVars + colInfo.length;
+  const A = [];
+  for (let i=0;i<m;i++){
+    const row = new Array(totalCols+1).fill(0);
+    for (let j=0;j<numVars;j++) row[j] = rows[i].coeffs[j] || 0;
+    colInfo.forEach((ci,k)=>{
+      if (ci.row === i){
+        const col = numVars + k;
+        if (ci.type === 'slack') row[col] = 1;
+        else if (ci.type === 'surplus') row[col] = -1;
+        else if (ci.type === 'artificial') row[col] = 1;
+      }
+    });
+    row[totalCols] = rows[i].rhs;
+    A.push(row);
+  }
+  const basis = new Array(m).fill(-1);
+  const refCol = new Array(m).fill(-1);
+  rows.forEach((r,i)=>{
+    if (r.relation === '<='){
+      const k = colInfo.findIndex(ci=>ci.row===i && ci.type==='slack');
+      basis[i] = numVars+k; refCol[i] = numVars+k;
+    } else {
+      const k = colInfo.findIndex(ci=>ci.row===i && ci.type==='artificial');
+      basis[i] = numVars+k; refCol[i] = numVars+k;
+    }
+  });
+  const artificialCols = new Set();
+  colInfo.forEach((ci,k)=>{ if (ci.type==='artificial') artificialCols.add(numVars+k); });
+
+  function pivot(prow,pcol){
+    const pv = A[prow][pcol]; const n2 = A[prow].length;
+    for (let j=0;j<n2;j++) A[prow][j] /= pv;
+    for (let i=0;i<m;i++){
+      if (i===prow) continue;
+      const factor = A[i][pcol];
+      if (Math.abs(factor) > 1e-11){ for (let j=0;j<n2;j++) A[i][j] -= factor*A[prow][j]; }
+    }
+  }
+  function runSimplex(cost, forbidden, maxIter){
+    let iter = 0;
+    while (iter++ < maxIter){
+      const cB = basis.map(b=>cost[b] || 0);
+      let enterCol = -1;
+      for (let j=0;j<totalCols;j++){
+        if (forbidden.has(j)) continue;
+        if (basis.indexOf(j) !== -1) continue;
+        let zj = 0;
+        for (let i=0;i<m;i++) zj += cB[i]*A[i][j];
+        const rc = (cost[j]||0) - zj;
+        if (rc < -1e-7){ enterCol = j; break; }
+      }
+      if (enterCol === -1) return {status:'optimal'};
+      let minRatio = Infinity, leaveRow = -1;
+      for (let i=0;i<m;i++){
+        if (A[i][enterCol] > 1e-9){
+          const ratio = A[i][totalCols] / A[i][enterCol];
+          if (leaveRow === -1 || ratio < minRatio - 1e-9 || (Math.abs(ratio-minRatio) <= 1e-9 && basis[i] < basis[leaveRow])){
+            minRatio = ratio; leaveRow = i;
+          }
+        }
+      }
+      if (leaveRow === -1) return {status:'unbounded'};
+      pivot(leaveRow, enterCol); basis[leaveRow] = enterCol;
+    }
+    return {status:'iteration-limit'};
+  }
+
+  if (artificialCols.size > 0){
+    const phase1Cost = new Array(totalCols).fill(0);
+    artificialCols.forEach(c=>phase1Cost[c]=1);
+    runSimplex(phase1Cost, new Set(), 1000);
+    let z1 = 0;
+    for (let i=0;i<m;i++){ if (artificialCols.has(basis[i])) z1 += A[i][totalCols]; }
+    if (z1 > 1e-6) return {status:'infeasible'};
+    for (let i=0;i<m;i++){
+      if (artificialCols.has(basis[i])){
+        let pivotCol = -1;
+        for (let j=0;j<numVars+colInfo.length;j++){
+          if (artificialCols.has(j)) continue;
+          if (Math.abs(A[i][j]) > 1e-8){ pivotCol = j; break; }
+        }
+        if (pivotCol >= 0){ pivot(i, pivotCol); basis[i] = pivotCol; }
+      }
+    }
+  }
+
+  const phase2Cost = new Array(totalCols).fill(0);
+  for (let j=0;j<numVars;j++) phase2Cost[j] = internalObj[j] || 0;
+  const forbidden = new Set(artificialCols);
+  const r2 = runSimplex(phase2Cost, forbidden, 3000);
+  if (r2.status === 'unbounded') return {status:'unbounded'};
+  if (r2.status === 'iteration-limit') return {status:'iteration-limit'};
+
+  const xFull = new Array(totalCols).fill(0);
+  for (let i=0;i<m;i++) xFull[basis[i]] = A[i][totalCols];
+  const x = xFull.slice(0, numVars).map(v => Math.abs(v) < 1e-9 ? 0 : v);
+  const zInternal = phase2Cost.reduce((s,c,j)=> s + c*xFull[j], 0);
+  const z = sign * zInternal;
+
+  const basisRowOf = new Map();
+  basis.forEach((b,i)=>{ if (!basisRowOf.has(b)) basisRowOf.set(b,i); });
+  const cB = basis.map(b=>phase2Cost[b]||0);
+  function zj(col){ let s=0; for (let i=0;i<m;i++) s += cB[i]*A[i][col]; return s; }
+
+  const isBasic = new Array(numVars).fill(false);
+  for (let j=0;j<numVars;j++) isBasic[j] = basisRowOf.has(j);
+
+  const reducedInternal = [];
+  for (let j=0;j<numVars;j++) reducedInternal.push((phase2Cost[j]||0) - zj(j));
+  const reducedCosts = reducedInternal.map(rc => Math.abs(rc)<1e-9?0:sign*rc);
+
+  const shadowInternal = refCol.map(c => zj(c));
+  const shadowPrices = shadowInternal.map(s => Math.abs(s)<1e-9?0:sign*s);
+
+  const objRanging = [];
+  for (let j=0;j<numVars;j++){
+    let inc, dec;
+    if (isBasic[j]){
+      const i = basisRowOf.get(j);
+      let incCandidates = [], decCandidates = [];
+      for (let k=0;k<totalCols;k++){
+        if (k===j || artificialCols.has(k) || basis.indexOf(k)!==-1) continue;
+        const aik = A[i][k];
+        const rck = (phase2Cost[k]||0) - zj(k);
+        if (aik > 1e-9) incCandidates.push(rck/aik);
+        else if (aik < -1e-9) decCandidates.push(rck/aik);
+      }
+      inc = incCandidates.length ? Math.min.apply(null, incCandidates) : Infinity;
+      dec = decCandidates.length ? -Math.max.apply(null, decCandidates) : Infinity;
+    } else {
+      dec = Math.max(0, reducedInternal[j]);
+      inc = Infinity;
+    }
+    // inc/dec computed so far are INTERNAL deltas (relative to internal cost sign*c_j).
+    if (sign > 0){ objRanging.push([inc, dec]); }
+    else { objRanging.push([dec, inc]); } // maximize: internal increase <-> original decrease
+  }
+
+  const rhsRanging = [];
+  for (let i=0;i<m;i++){
+    const col = refCol[i];
+    const beta = []; for (let r=0;r<m;r++) beta.push(A[r][col]);
+    const xB = []; for (let r=0;r<m;r++) xB.push(A[r][totalCols]);
+    let incC = [], decC = [];
+    for (let r=0;r<m;r++){
+      if (beta[r] < -1e-9) incC.push(-xB[r]/beta[r]);
+      else if (beta[r] > 1e-9) decC.push(-xB[r]/beta[r]);
+    }
+    const inc = incC.length ? Math.min.apply(null, incC) : Infinity;
+    const dec = decC.length ? -Math.max.apply(null, decC) : Infinity;
+    rhsRanging.push([inc, dec]);
+  }
+
+  return {status:'optimal', x, z, isBasic, reducedCosts, shadowPrices, objRanging, rhsRanging};
+}
+
+/* ============================================================
+   2. PROBLEM MODEL & DEFAULTS
+   ============================================================ */
+let idSeq = 100;
+function nextId(prefix){ return prefix + (idSeq++); }
+const SUB = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+function sub(i){ return String(i+1).split('').map(ch=>SUB[Number(ch)]).join(''); }
+
+function makeElectroPoly(){
+  return {
+    name: "Electro-Poly Corporation",
+    story: "Electro-Poly, the world's leading slip-ring manufacturer, received a $750,000 order for three models of slip ring. Each model can be made in-house or bought from a competitor. Wiring capacity is 10,000 hours and harnessing capacity is 5,000 hours. Decide how many of each model to make vs. buy to fill the order at least cost.",
+    sense: 'min',
+    variables: [
+      {id:'v1', name:'Make Model 1', bound:null},
+      {id:'v2', name:'Make Model 2', bound:null},
+      {id:'v3', name:'Make Model 3', bound:null},
+      {id:'v4', name:'Buy Model 1', bound:null},
+      {id:'v5', name:'Buy Model 2', bound:null},
+      {id:'v6', name:'Buy Model 3', bound:null}
+    ],
+    objective: [50, 83, 130, 61, 97, 145],
+    constraints: [
+      {id:'c1', name:'Model 1 order', coeffs:[1,0,0,1,0,0], relation:'=', rhs:3000, unit:'units'},
+      {id:'c2', name:'Model 2 order', coeffs:[0,1,0,0,1,0], relation:'=', rhs:2000, unit:'units'},
+      {id:'c3', name:'Model 3 order', coeffs:[0,0,1,0,0,1], relation:'=', rhs:900, unit:'units'},
+      {id:'c4', name:'Wiring capacity', coeffs:[2,1.5,3,0,0,0], relation:'<=', rhs:10000, unit:'hours'},
+      {id:'c5', name:'Harnessing capacity', coeffs:[1,2,1,0,0,0], relation:'<=', rhs:5000, unit:'hours'}
+    ]
+  };
+}
+function makeWeedwacker(){
+  return {
+    name: "Weedwacker Company",
+    story: "Weedwacker must supply a retail chain 30,000 electric and 15,000 gas trimmers. Each type can be made in-house or bought from a competitor. Production, assembly and packaging departments each have limited hours. Decide how many of each type to make vs. buy to fulfill the contract at least cost.",
+    sense: 'min',
+    variables: [
+      {id:'v1', name:'Make Electric', bound:null},
+      {id:'v2', name:'Make Gas', bound:null},
+      {id:'v3', name:'Buy Electric', bound:null},
+      {id:'v4', name:'Buy Gas', bound:null}
+    ],
+    objective: [55, 85, 67, 95],
+    constraints: [
+      {id:'c1', name:'Electric contract', coeffs:[1,0,1,0], relation:'=', rhs:30000, unit:'units'},
+      {id:'c2', name:'Gas contract', coeffs:[0,1,0,1], relation:'=', rhs:15000, unit:'units'},
+      {id:'c3', name:'Production capacity', coeffs:[0.2,0.4,0,0], relation:'<=', rhs:10000, unit:'hours'},
+      {id:'c4', name:'Assembly capacity', coeffs:[0.3,0.5,0,0], relation:'<=', rhs:15000, unit:'hours'},
+      {id:'c5', name:'Packaging capacity', coeffs:[0.1,0.1,0,0], relation:'<=', rhs:5000, unit:'hours'}
+    ]
+  };
+}
+function makeBlank(){
+  return {
+    name: "Untitled LP problem",
+    story: "",
+    sense: 'max',
+    variables: [ {id:'v1', name:'x1', bound:null}, {id:'v2', name:'x2', bound:null} ],
+    objective: [3, 5],
+    constraints: [
+      {id:'c1', name:'Constraint 1', coeffs:[1,0], relation:'<=', rhs:4, unit:''},
+      {id:'c2', name:'Constraint 2', coeffs:[0,2], relation:'<=', rhs:12, unit:''},
+      {id:'c3', name:'Constraint 3', coeffs:[3,2], relation:'<=', rhs:18, unit:''}
+    ]
+  };
+}
+
+let state = makeElectroPoly();
+let currentExample = 'electropoly';
+
+function fmt(v, dp){
+  dp = dp===undefined?2:dp;
+  if (v===null || v===undefined || !isFinite(v)) return v===Infinity? '∞' : (v===-Infinity? '−∞' : '—');
+  const r = Number(v.toFixed(dp));
+  return r.toString();
+}
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function relSymbol(rel){ return rel==='<=' ? '≤' : rel==='>=' ? '≥' : '='; }
+
+/* ============================================================
+   3. ORCHESTRATION: build rows from state, call solver
+   ============================================================ */
+function buildRows(st){
+  const n = st.variables.length;
+  const rows = st.constraints.map(c => ({coeffs: c.coeffs.slice(0,n).map(v=>Number(v)||0), relation:c.relation, rhs:Number(c.rhs)||0}));
+  st.variables.forEach((v,i)=>{
+    if (v.bound!==null && v.bound!==undefined && isFinite(v.bound)){
+      const coeffs = new Array(n).fill(0); coeffs[i]=1;
+      rows.push({coeffs, relation: v.boundRel || '<=', rhs:Number(v.bound)});
+    }
+  });
+  return rows;
+}
+function solveState(st){
+  const n = st.variables.length;
+  const rows = buildRows(st);
+  const objective = st.variables.map((v,i)=> Number(st.objective[i])||0);
+  const res = solveLPSensitivity(n, rows, objective, st.sense==='min');
+  if (res.status !== 'optimal') return {status: res.status};
+  const numConstraints = st.constraints.length;
+  return {
+    status:'optimal', x: res.x, z: res.z,
+    isBasic: res.isBasic, reducedCosts: res.reducedCosts, objRanging: res.objRanging,
+    shadowPrices: res.shadowPrices.slice(0, numConstraints),
+    rhsRanging: res.rhsRanging.slice(0, numConstraints)
+  };
+}
+
+/* ============================================================
+   4. RENDERING — EDITOR
+   ============================================================ */
+const problemNameEl = document.getElementById('problemName');
+const storyTextEl = document.getElementById('storyText');
+const objRowEl = document.getElementById('objRow');
+const varsListEl = document.getElementById('varsList');
+const constraintsListEl = document.getElementById('constraintsList');
+
+function niceStep(max){
+  if (max <= 2) return 0.1;
+  if (max <= 20) return 0.5;
+  if (max <= 100) return 1;
+  if (max <= 2000) return 5;
+  return 10;
+}
+
+function renderEditor(){
+  problemNameEl.value = state.name;
+  storyTextEl.value = state.story || '';
+  document.querySelectorAll('.sense-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.sense === state.sense);
+  });
+  renderObjRow();
+  renderVars();
+  renderConstraints();
+  shadingStore = {};
+}
+
+function renderObjRow(){
+  objRowEl.innerHTML = state.variables.map((v,i)=>(
+    '<div class="coeff-field"><label>'+esc(v.name)+'</label>' +
+    '<input type="number" step="any" class="var-obj-input" data-path="obj|'+i+'" value="'+(state.objective[i]!==undefined?state.objective[i]:0)+'"></div>'
+  )).join('');
+}
+
+function renderVars(){
+  const n = state.variables.length;
+  varsListEl.innerHTML = state.variables.map((v,i)=>(
+    '<div class="var-row" data-vid="'+v.id+'">' +
+      '<div class="var-tag">x'+sub(i)+'</div>' +
+      '<input class="var-name-input" data-path="var|'+v.id+'|name" value="'+esc(v.name)+'" placeholder="Variable name">' +
+      '<div class="var-bound-wrap">' +
+        '<select class="var-bound-rel" data-path="var|'+v.id+'|boundRel" title="Bound relation">' +
+          ['<=','>=','='].map(r=>'<option value="'+r+'" '+((v.boundRel||'<=')===r?'selected':'')+'>'+r+'</option>').join('') +
+        '</select>' +
+        '<input type="number" class="var-bound-input" data-path="var|'+v.id+'|bound" value="'+(v.bound===null||v.bound===undefined?'':v.bound)+'" placeholder="∞">' +
+      '</div>' +
+      '<button class="icon-btn" data-action="removeVar" data-id="'+v.id+'" title="Remove variable" '+(n<=1?'disabled':'')+'>✕</button>' +
+    '</div>'
+  )).join('');
+}
+
+function renderConstraints(){
+  if (state.constraints.length === 0){
+    constraintsListEl.innerHTML = '<div class="empty-note">No constraints yet — add resource/demand limits.</div>';
+    return;
+  }
+  constraintsListEl.innerHTML = state.constraints.map(c=>renderConstraintRow(c)).join('');
+}
+function renderConstraintRow(c){
+  const coeffFields = state.variables.map((v,j)=>(
+    '<div class="coeff-field"><label>'+esc(v.name)+'</label>' +
+    '<input type="number" step="any" data-path="constraint|'+c.id+'|coeff|'+j+'" value="'+(c.coeffs[j]!==undefined?c.coeffs[j]:0)+'"></div>'
+  )).join('');
+  return (
+    '<div class="constraint-row" data-cid="'+c.id+'">' +
+      '<div class="constraint-row-top">' +
+        '<input class="constraint-name-input" data-path="constraint|'+c.id+'|name" value="'+esc(c.name)+'">' +
+        '<button class="icon-btn" data-action="removeConstraint" data-id="'+c.id+'" title="Remove constraint">✕</button>' +
+      '</div>' +
+      '<div class="constraint-fields">' +
+        coeffFields +
+        '<div class="coeff-field"><label>Relation</label><select data-path="constraint|'+c.id+'|relation">' +
+          ['<=','=','>='].map(r=>'<option value="'+r+'" '+(c.relation===r?'selected':'')+'>'+r+'</option>').join('') +
+        '</select></div>' +
+        '<div class="coeff-field"><label>RHS</label><input type="number" step="any" data-path="constraint|'+c.id+'|rhs" value="'+c.rhs+'"></div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* ============================================================
+   5. STATE MUTATION
+   ============================================================ */
+function numOr(raw, fallback){ const n = Number(raw); return isFinite(n) ? n : fallback; }
+
+function setPath(path, rawValue, clearShade){
+  const parts = path.split('|');
+  if (parts[0] === 'problemName'){ state.name = rawValue; return; }
+  if (parts[0] === 'story'){ state.story = rawValue; return; }
+  if (parts[0] === 'obj'){
+    const idx = Number(parts[1]);
+    state.objective[idx] = numOr(rawValue, state.objective[idx]);
+    if (clearShade) delete shadingStore['obj'+idx];
+    return;
+  }
+  if (parts[0] === 'var'){
+    const v = state.variables.find(x=>x.id===parts[1]);
+    if (!v) return;
+    if (parts[2]==='name') v.name = rawValue;
+    else if (parts[2]==='bound') v.bound = (rawValue===''||rawValue===null) ? null : Number(rawValue);
+    else if (parts[2]==='boundRel') v.boundRel = rawValue;
+    return;
+  }
+  if (parts[0] === 'constraint'){
+    const c = state.constraints.find(x=>x.id===parts[1]);
+    if (!c) return;
+    if (parts[2]==='name') c.name = rawValue;
+    else if (parts[2]==='coeff') c.coeffs[Number(parts[3])] = numOr(rawValue, 0);
+    else if (parts[2]==='relation') c.relation = rawValue;
+    else if (parts[2]==='rhs'){ c.rhs = numOr(rawValue, c.rhs); if (clearShade) delete shadingStore['rhs'+parts[1]]; }
+    return;
+  }
+}
+
+function handleEditorInput(e){
+  const el = e.target;
+  const path = el.dataset.path;
+  if (!path) return;
+  setPath(path, el.value, true);
+  scheduleSolve();
+}
+varsListEl.addEventListener('input', handleEditorInput);
+constraintsListEl.addEventListener('input', handleEditorInput);
+objRowEl.addEventListener('input', handleEditorInput);
+problemNameEl.addEventListener('input', function(){ setPath('problemName', problemNameEl.value); });
+storyTextEl.addEventListener('input', function(){ setPath('story', storyTextEl.value); });
+
+document.querySelectorAll('.sense-btn').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    state.sense = btn.dataset.sense;
+    document.querySelectorAll('.sense-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    shadingStore = {};
+    scheduleSolve();
+  });
+});
+
+document.getElementById('addVar').addEventListener('click', function(){
+  if (state.variables.length >= 8){ flashLimit('Up to 8 decision variables are supported.'); return; }
+  const id = nextId('v'); const idx = state.variables.length;
+  state.variables.push({id, name:'x'+(idx+1), bound:null});
+  state.objective.push(0);
+  state.constraints.forEach(c=>c.coeffs.push(0));
+  renderEditor(); scheduleSolve();
+});
+document.getElementById('addConstraint').addEventListener('click', function(){
+  if (state.constraints.length >= 10){ flashLimit('Up to 10 constraints are supported.'); return; }
+  const id = nextId('c');
+  state.constraints.push({id, name:'New constraint', coeffs: state.variables.map(()=>1), relation:'<=', rhs:10, unit:''});
+  renderEditor(); scheduleSolve();
+});
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action, id = btn.dataset.id;
+  if (action === 'removeVar' && state.variables.length > 1){
+    const idx = state.variables.findIndex(v=>v.id===id);
+    if (idx === -1) return;
+    state.variables.splice(idx,1);
+    state.objective.splice(idx,1);
+    state.constraints.forEach(c=>c.coeffs.splice(idx,1));
+    renderEditor(); scheduleSolve();
+  } else if (action === 'removeConstraint'){
+    const idx = state.constraints.findIndex(c=>c.id===id);
+    if (idx === -1) return;
+    state.constraints.splice(idx,1);
+    renderEditor(); scheduleSolve();
+  }
+});
+
+let limitTimer = null;
+function flashLimit(msg){
+  let el = document.getElementById('limitToast');
+  if (!el){
+    el = document.createElement('div'); el.id = 'limitToast';
+    el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink-900);color:var(--surface);padding:9px 16px;border-radius:8px;font-size:12.5px;z-index:100;box-shadow:var(--shadow-md);';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; el.style.opacity='1';
+  clearTimeout(limitTimer); limitTimer = setTimeout(()=>{ el.style.opacity='0'; }, 2200);
+}
+
+/* ============================================================
+   6. EXAMPLE SWITCH / RESET / NEW
+   ============================================================ */
+const exampleSelect = document.getElementById('exampleSelect');
+function loadExample(key){
+  currentExample = key;
+  state = key==='weedwacker' ? makeWeedwacker() : makeElectroPoly();
+  exampleSelect.value = key;
+  renderEditor(); scheduleSolve();
+}
+exampleSelect.addEventListener('change', function(){ loadExample(exampleSelect.value); });
+document.getElementById('btnReset').addEventListener('click', function(){ loadExample(currentExample); });
+document.getElementById('btnNew').addEventListener('click', function(){
+  state = makeBlank(); currentExample = null;
+  renderEditor(); scheduleSolve();
+});
+
+/* ============================================================
+   7. RESULTS RENDERING
+   ============================================================ */
+let lastSolution = null;
+let shadingStore = {};
+let solveTimer = null;
+function scheduleSolve(){ clearTimeout(solveTimer); solveTimer = setTimeout(solveAndRender, 55); }
+function solveAndRender(){ lastSolution = solveState(state); renderResults(lastSolution); }
+
+const statusBadgeEl = document.getElementById('statusBadge');
+const objTickerEl = document.getElementById('objTicker');
+const kpiStripEl = document.getElementById('kpiStrip');
+const utilChartEl = document.getElementById('utilChart');
+const varTableEl = document.getElementById('varTable');
+const constraintTableEl = document.getElementById('constraintTable');
+
+const STATUS_LABEL = {optimal:'Optimal', infeasible:'Infeasible', unbounded:'Unbounded', 'iteration-limit':'Solver limit reached'};
+
+function objectiveTickerText(){
+  const terms = state.variables.map((v,i)=> fmt(state.objective[i],3)+'·'+esc(v.name)).join(' + ');
+  return '<b>'+(state.sense==='min'?'Minimize':'Maximize')+' Z</b> &nbsp;=&nbsp; ' + terms;
+}
+
+function updateShadingRange(key, current, allowDec, allowInc){
+  // The shaded "safe zone" is frozen at whatever it was computed as of the last stable
+  // edit (typed value, structural change, reset/new/import) - NOT recomputed on every
+  // drag. That's what lets a student drag a results-panel slider past the boundary and
+  // actually SEE the handle leave the shaded zone; if we re-centered every solve, the
+  // zone would always contain "current" by construction and the boundary would never
+  // appear to be crossed.
+  if (!shadingStore[key]){
+    shadingStore[key] = {
+      lo: isFinite(allowDec) ? current-allowDec : -Infinity,
+      hi: isFinite(allowInc) ? current+allowInc : Infinity
+    };
+  }
+  return shadingStore[key];
+}
+
+function rangedSliderHTML(path, current, allowDec, allowInc, key){
+  const zone = updateShadingRange(key, current, allowDec, allowInc);
+  const decFinite = isFinite(allowDec) ? allowDec : Math.max(Math.abs(current), 10) * 3;
+  const incFinite = isFinite(allowInc) ? allowInc : Math.max(Math.abs(current), 10) * 3;
+  const pad = Math.max((decFinite+incFinite) * 0.2, 1);
+  let min = current - decFinite - pad;
+  let max = current + incFinite + pad;
+  if (min > current) min = current - 1;
+  if (max < current) max = current + 1;
+  const span = (max-min) || 1;
+  const step = niceStep(span) < 0.5 ? 0.1 : niceStep(span)/2;
+  // align min to a step boundary so the native range input can land exactly on `current`
+  // (browsers silently snap slider values to min + k*step, which otherwise drifts off by a fraction of a step)
+  min = current - Math.round((current-min)/step)*step;
+  const zLo = isFinite(zone.lo) ? zone.lo : min;
+  const zHi = isFinite(zone.hi) ? zone.hi : max;
+  const zLoPct = Math.max(0, Math.min(100, ((zLo-min)/span)*100));
+  const zHiPct = Math.max(0, Math.min(100, ((zHi-min)/span)*100));
+  const outOfRange = current < zone.lo - 1e-6 || current > zone.hi + 1e-6;
+  const capLo = isFinite(allowDec) ? fmt(allowDec) : '∞';
+  const capHi = isFinite(allowInc) ? fmt(allowInc) : '∞';
+  return (
+    '<div class="ranged">' +
+      '<div class="ranged-track"></div>' +
+      '<div class="ranged-safe" style="left:'+zLoPct+'%;width:'+Math.max(0,(zHiPct-zLoPct))+'%;"></div>' +
+      '<input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+current+'" data-path="'+path+'" data-pair="p-'+key+'">' +
+    '</div>' +
+    '<input type="number" step="any" class="mono" id="p-'+key+'" style="width:100%;margin-top:2px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:12px;" value="'+current+'" data-path="'+path+'" data-pair="p-'+key+'">' +
+    '<div class="ranged-caption'+(outOfRange?' out':'')+'">−'+capLo+' &nbsp; +'+capHi+(outOfRange?' &nbsp; basis changed':'')+'</div>'
+  );
+}
+
+function renderResults(sol){
+  const status = sol.status || 'infeasible';
+  statusBadgeEl.className = 'status-badge ' + status;
+  statusBadgeEl.textContent = STATUS_LABEL[status] || status;
+  objTickerEl.innerHTML = objectiveTickerText();
+
+  if (status !== 'optimal'){
+    kpiStripEl.innerHTML = '';
+    utilChartEl.innerHTML = '<div class="empty-solution">No solution to display — the problem as configured is '+(STATUS_LABEL[status]||status).toLowerCase()+'. Check your constraints, bounds, or targets.</div>';
+    varTableEl.innerHTML = ''; constraintTableEl.innerHTML = '';
+    return;
+  }
+
+  const bindingCount = state.constraints.filter((c,i)=>{
+    const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*sol.x[j], 0);
+    return c.relation!=='=' && Math.abs(actual-c.rhs) < 1e-6;
+  }).length;
+  const basicCount = sol.isBasic.filter(Boolean).length;
+
+  kpiStripEl.innerHTML =
+    '<div class="kpi-tile"><div class="kpi-label">Objective (Z)</div><div class="kpi-value">'+fmt(sol.z)+'</div></div>' +
+    '<div class="kpi-tile"><div class="kpi-label">Binding constraints</div><div class="kpi-value">'+bindingCount+' / '+state.constraints.length+'</div></div>' +
+    '<div class="kpi-tile"><div class="kpi-label">Basic variables</div><div class="kpi-value">'+basicCount+' / '+state.variables.length+'</div></div>';
+
+  renderUtilChart(sol);
+  renderVarTable(sol);
+  renderConstraintTable(sol);
+}
+
+function renderUtilChart(sol){
+  utilChartEl.innerHTML = state.constraints.map((c,i)=>{
+    const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*sol.x[j], 0);
+    const isEq = c.relation === '=';
+    const binding = isEq || Math.abs(actual-c.rhs) < 1e-6;
+    const status = isEq ? 'equality' : (binding ? 'binding' : 'slack');
+    const scaleMax = Math.max(actual, c.rhs, 1) * 1.15;
+    const pct = Math.max(0, Math.min(100, (actual/scaleMax)*100));
+    return (
+      '<div class="util-bar">' +
+        '<div class="util-top"><span class="util-name">'+esc(c.name)+'</span><span class="util-chip '+status+'">'+status+'</span></div>' +
+        '<div class="util-track"><div class="util-fill '+status+'" style="width:'+pct+'%"></div></div>' +
+        '<div class="util-bottom"><span>used '+fmt(actual)+' '+esc(c.unit||'')+'</span><span>'+relSymbol(c.relation)+' '+fmt(c.rhs)+' '+esc(c.unit||'')+'</span></div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderVarTable(sol){
+  const rows = state.variables.map((v,i)=>{
+    const [inc,dec] = sol.objRanging[i];
+    return (
+      '<tr>' +
+        '<td class="name-cell">'+esc(v.name)+'</td>' +
+        '<td>'+fmt(sol.x[i])+'</td>' +
+        '<td><span class="basis-chip '+(sol.isBasic[i]?'basic':'nonbasic')+'">'+(sol.isBasic[i]?'basic':'nonbasic')+'</span></td>' +
+        '<td>'+fmt(sol.reducedCosts[i])+'</td>' +
+        '<td class="slider-cell">'+rangedSliderHTML('obj|'+i, Number(state.objective[i])||0, dec, inc, 'obj'+i)+'</td>' +
+        '<td>'+(isFinite(inc)?('+'+fmt(inc)):'∞')+'</td>' +
+        '<td>'+(isFinite(dec)?('−'+fmt(dec)):'∞')+'</td>' +
+      '</tr>'
+    );
+  }).join('');
+  varTableEl.innerHTML =
+    '<table class="sens-table"><thead><tr>' +
+      '<th>Variable</th><th>Value</th>' +
+      '<th>Basis<button class="info-btn" data-tip="Basic = this variable takes a nonzero value in the optimal solution. Nonbasic = it is sitting at 0.">i</button></th>' +
+      '<th>Reduced cost<button class="info-btn" data-tip="For a nonbasic variable: how much the objective would get worse per unit if you forced this variable away from 0. Always 0 for a basic variable.">i</button></th>' +
+      '<th>Obj. coefficient<button class="info-btn" data-tip="This variable\'s cost/profit per unit. Drag the slider to see how far it can move before the optimal solution itself would change.">i</button></th>' +
+      '<th>Allow inc.</th><th>Allow dec.</th>' +
+    '</tr></thead><tbody>'+rows+'</tbody></table>';
+  varTableEl.removeEventListener('input', handleEditorInput);
+  varTableEl.addEventListener('input', handleResultsSliderInput);
+}
+
+function renderConstraintTable(sol){
+  const rows = state.constraints.map((c,i)=>{
+    const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*sol.x[j], 0);
+    const [inc,dec] = sol.rhsRanging[i];
+    return (
+      '<tr>' +
+        '<td class="name-cell">'+esc(c.name)+'</td>' +
+        '<td>'+fmt(actual)+'</td>' +
+        '<td>'+relSymbol(c.relation)+'</td>' +
+        '<td class="slider-cell">'+rangedSliderHTML('constraint|'+c.id+'|rhs', Number(c.rhs)||0, dec, inc, 'rhs'+c.id)+'</td>' +
+        '<td>'+fmt(sol.shadowPrices[i])+'</td>' +
+        '<td>'+(isFinite(inc)?('+'+fmt(inc)):'∞')+'</td>' +
+        '<td>'+(isFinite(dec)?('−'+fmt(dec)):'∞')+'</td>' +
+      '</tr>'
+    );
+  }).join('');
+  constraintTableEl.innerHTML =
+    '<table class="sens-table"><thead><tr>' +
+      '<th>Constraint</th><th>Used (LHS)</th><th>Rel.</th>' +
+      '<th>R.H. side<button class="info-btn" data-tip="The current right-hand-side limit. Drag the slider to see how far it can move before the shadow price stops being valid (the optimal basis would change).">i</button></th>' +
+      '<th>Shadow price<button class="info-btn" data-tip="How much the objective changes per one-unit increase in this constraint\'s right-hand side, holding everything else fixed — the marginal value of one more (or less) unit of that resource.">i</button></th>' +
+      '<th>Allow inc.</th><th>Allow dec.</th>' +
+    '</tr></thead><tbody>'+rows+'</tbody></table>';
+  constraintTableEl.removeEventListener('input', handleEditorInput);
+  constraintTableEl.addEventListener('input', handleResultsSliderInput);
+}
+
+function handleResultsSliderInput(e){
+  const el = e.target;
+  const path = el.dataset.path;
+  if (!path) return;
+  if (el.dataset.pair){
+    document.querySelectorAll('[data-pair="'+el.dataset.pair+'"]').forEach(sib=>{ if (sib!==el) sib.value = el.value; });
+  }
+  setPath(path, el.value, false);
+  // reflect the change back into the plain editor input too, without a full editor re-render
+  syncEditorField(path, el.value);
+  scheduleSolve();
+}
+function syncEditorField(path, value){
+  const el = document.querySelector('.editor-panel [data-path="'+path.replace(/"/g,'')+'"]');
+  if (el && el.tagName === 'INPUT') el.value = value;
+}
+
+/* ============================================================
+   8. EXPORT / IMPORT
+   ============================================================ */
+function downloadText(filename, text, mime){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+}
+function csvEscape(v){ const s = String(v===undefined||v===null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function buildCSV(sol){
+  const lines = [];
+  lines.push(['Sensitivity Analysis Lab export']);
+  lines.push(['Problem', state.name]);
+  lines.push(['Sense', state.sense]);
+  lines.push(['Status', sol.status]);
+  lines.push([]);
+  if (sol.status==='optimal'){
+    lines.push(['Objective Z', fmt(sol.z,6)]);
+    lines.push([]);
+    lines.push(['Variable Cells']);
+    lines.push(['Name','Value','Basis','Reduced Cost','Obj Coefficient','Allow Increase','Allow Decrease']);
+    state.variables.forEach((v,i)=>{
+      const [inc,dec] = sol.objRanging[i];
+      lines.push([v.name, fmt(sol.x[i],4), sol.isBasic[i]?'basic':'nonbasic', fmt(sol.reducedCosts[i],4), fmt(state.objective[i],4), isFinite(inc)?fmt(inc,4):'1e30', isFinite(dec)?fmt(dec,4):'1e30']);
+    });
+    lines.push([]);
+    lines.push(['Constraints']);
+    lines.push(['Name','Used (LHS)','Relation','R.H. Side','Shadow Price','Allow Increase','Allow Decrease']);
+    state.constraints.forEach((c,i)=>{
+      const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*sol.x[j], 0);
+      const [inc,dec] = sol.rhsRanging[i];
+      lines.push([c.name, fmt(actual,4), c.relation, fmt(c.rhs,4), fmt(sol.shadowPrices[i],4), isFinite(inc)?fmt(inc,4):'1e30', isFinite(dec)?fmt(dec,4):'1e30']);
+    });
+  }
+  return lines.map(row=>Array.isArray(row)?row.map(csvEscape).join(','):row).join('\n');
+}
+function buildReport(sol){
+  const L = [];
+  L.push('SENSITIVITY ANALYSIS LAB — SOLUTION REPORT');
+  L.push('='.repeat(46));
+  L.push('Problem: ' + state.name);
+  L.push('Sense: ' + (state.sense==='min'?'Minimize':'Maximize'));
+  L.push('Status: ' + (STATUS_LABEL[sol.status]||sol.status));
+  L.push('');
+  if (sol.status==='optimal'){
+    L.push('Objective Z = ' + fmt(sol.z,6));
+    L.push('');
+    L.push('Variable Cells');
+    L.push('-'.repeat(46));
+    state.variables.forEach((v,i)=>{
+      const [inc,dec]=sol.objRanging[i];
+      L.push('  '+v.name+' = '+fmt(sol.x[i],4)+'  ('+(sol.isBasic[i]?'basic':'nonbasic')+')');
+      L.push('    reduced cost='+fmt(sol.reducedCosts[i],4)+'  obj coeff='+fmt(state.objective[i],4)+'  allow +'+(isFinite(inc)?fmt(inc,4):'inf')+' / -'+(isFinite(dec)?fmt(dec,4):'inf'));
+    });
+    L.push('');
+    L.push('Constraints');
+    L.push('-'.repeat(46));
+    state.constraints.forEach((c,i)=>{
+      const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*sol.x[j], 0);
+      const [inc,dec]=sol.rhsRanging[i];
+      L.push('  '+c.name+'   used='+fmt(actual,4)+' '+relSymbol(c.relation)+' '+fmt(c.rhs,4));
+      L.push('    shadow price='+fmt(sol.shadowPrices[i],4)+'  allow +'+(isFinite(inc)?fmt(inc,4):'inf')+' / -'+(isFinite(dec)?fmt(dec,4):'inf'));
+    });
+  }
+  L.push('');
+  L.push('Generated by Sensitivity Analysis Lab (OTDM Day 3).');
+  return L.join('\n');
+}
+
+document.getElementById('btnDownload').addEventListener('click', function(e){
+  e.stopPropagation();
+  document.getElementById('downloadList').classList.toggle('open');
+});
+document.addEventListener('click', function(){ document.getElementById('downloadList').classList.remove('open'); });
+document.getElementById('downloadList').addEventListener('click', function(e){ e.stopPropagation(); });
+document.getElementById('downloadList').addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const sol = lastSolution || solveState(state);
+  if (act === 'csv') downloadText('sensitivity_analysis.csv', buildCSV(sol), 'text/csv');
+  else if (act === 'json') downloadText('sensitivity_problem.json', JSON.stringify({problem: state, solution: sol}, null, 2), 'application/json');
+  else if (act === 'report') downloadText('sensitivity_report.txt', buildReport(sol), 'text/plain');
+  else if (act === 'import') document.getElementById('fileImport').click();
+  document.getElementById('downloadList').classList.remove('open');
+});
+document.getElementById('fileImport').addEventListener('change', function(e){
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const payload = JSON.parse(ev.target.result);
+      const p = payload.problem || payload;
+      if (!p.variables || !p.constraints || !p.objective) throw new Error('missing fields');
+      state = p; currentExample = null;
+      renderEditor(); scheduleSolve();
+    } catch(err){ flashLimit('Could not read that file — expecting JSON exported from this app.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ============================================================
+   9. SHARED INFO-BUTTON TOOLTIP
+   ============================================================ */
+(function(){
+  let activeBtn = null;
+  function tipEl(){
+    let el = document.getElementById('sharedInfoTip');
+    if (!el){ el = document.createElement('div'); el.id='sharedInfoTip'; el.className='info-tip'; document.body.appendChild(el); }
+    return el;
+  }
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.info-btn');
+    const tip = tipEl();
+    if (btn){
+      e.stopPropagation();
+      if (activeBtn === btn){ tip.style.display='none'; activeBtn=null; return; }
+      tip.textContent = btn.getAttribute('data-tip') || '';
+      tip.style.display = 'block';
+      const r = btn.getBoundingClientRect();
+      let left = r.left, top = r.bottom + 6;
+      tip.style.left = Math.max(8, Math.min(left, window.innerWidth-278))+'px';
+      tip.style.top = top+'px';
+      requestAnimationFrame(()=>{
+        const th = tip.offsetHeight;
+        if (top+th > window.innerHeight-8) tip.style.top = Math.max(8, r.top-th-6)+'px';
+      });
+      activeBtn = btn;
+    } else if (!e.target.closest('#sharedInfoTip')) {
+      tip.style.display='none'; activeBtn=null;
+    }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape'){ tipEl().style.display='none'; activeBtn=null; } });
+})();
+
+/* ============================================================
+   10. INIT
+   ============================================================ */
+renderEditor();
+solveAndRender();
+
+})();
+</script>
+</body>
+</html>
